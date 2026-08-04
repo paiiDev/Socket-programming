@@ -1,0 +1,407 @@
+Index: .gitignore
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/.gitignore b/.gitignore
+new file mode 100644
+--- /dev/null	(date 1785594734325)
++++ b/.gitignore	(date 1785594734325)
+@@ -0,0 +1,30 @@
++### IntelliJ IDEA ###
++out/
++!**/src/main/**/out/
++!**/src/test/**/out/
++.kotlin
++
++### Eclipse ###
++.apt_generated
++.classpath
++.factorypath
++.project
++.settings
++.springBeans
++.sts4-cache
++bin/
++!**/src/main/**/bin/
++!**/src/test/**/bin/
++
++### NetBeans ###
++/nbproject/private/
++/nbbuild/
++/dist/
++/nbdist/
++/.nb-gradle/
++
++### VS Code ###
++.vscode/
++
++### Mac OS ###
++.DS_Store
+\ No newline at end of file
+Index: src/MultiService/MultiServiceServer.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/src/MultiService/MultiServiceServer.java b/src/MultiService/MultiServiceServer.java
+new file mode 100644
+--- /dev/null	(date 1785825316704)
++++ b/src/MultiService/MultiServiceServer.java	(date 1785825316704)
+@@ -0,0 +1,28 @@
++package MultiService;
++
++import java.io.BufferedReader;
++import java.io.IOException;
++import java.io.InputStreamReader;
++import java.io.PrintWriter;
++import java.net.ServerSocket;
++import java.net.Socket;
++
++public class MultiServiceServer {
++    public static void main(String[] args) throws IOException {
++        int port = 9988;
++        try(ServerSocket serverSocket = new ServerSocket(port)){
++            System.out.println("Server started on port "+port);
++            System.out.println("Waiting for connection...");
++
++            while(true) {
++                Socket clientSocket = socket.accept();
++                System.out.println("Client connected!");
++
++                BufferedReader inputFromClient = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
++                PrintWriter outputToClient = new PrintWriter(clientSocket.getOutputStream(), true);
++
++
++            }
++        }
++    }
++}
+Index: src/MultiService/MultiServiceClient.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/src/MultiService/MultiServiceClient.java b/src/MultiService/MultiServiceClient.java
+new file mode 100644
+--- /dev/null	(date 1785825316729)
++++ b/src/MultiService/MultiServiceClient.java	(date 1785825316729)
+@@ -0,0 +1,7 @@
++package MultiService;
++
++public class MultiServiceClient {
++    public static void main(String[] args) {
++
++    }
++}
+Index: src/ChatApplication/ChatClient.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/src/ChatApplication/ChatClient.java b/src/ChatApplication/ChatClient.java
+new file mode 100644
+--- /dev/null	(date 1785638545960)
++++ b/src/ChatApplication/ChatClient.java	(date 1785638545960)
+@@ -0,0 +1,45 @@
++package ChatApplication;
++
++import java.io.BufferedReader;
++import java.io.IOException;
++import java.io.InputStreamReader;
++import java.io.PrintWriter;
++import java.net.Socket;
++
++public class ChatClient {
++    public static void main(String[] args) throws IOException {
++        String host = "localhost";
++        int port = 9988;
++
++        try(Socket socket = new Socket(host, port)) {
++            System.out.println("Connected to Chat Server!");
++            System.out.println("------------------------------------------");
++
++            BufferedReader inputFromServer = new BufferedReader(new InputStreamReader(socket.getInputStream()));
++            PrintWriter outputToServer = new PrintWriter(socket.getOutputStream(), true);
++            BufferedReader inputFromConsole = new BufferedReader(new InputStreamReader(System.in));
++
++            String serverMessage, clientMessage;
++
++            while(true){
++                serverMessage = inputFromServer.readLine();
++                if (serverMessage == null || serverMessage.equalsIgnoreCase("exit")) {
++                    System.out.println("Server ended the chat.");
++                    break;
++                }
++                System.out.println("Server: " + serverMessage);
++
++                System.out.print("Client: ");
++                clientMessage = inputFromConsole.readLine();
++                outputToServer.println(clientMessage);
++
++                if (clientMessage.equalsIgnoreCase("exit")) {
++                    System.out.println("Chat ended by Client.");
++                    break;
++                }
++            }
++        } catch (IOException e) {
++            System.out.println("Error: " + e.getMessage());
++        }
++    }
++}
+Index: src/ChatApplication/ChatServer.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/src/ChatApplication/ChatServer.java b/src/ChatApplication/ChatServer.java
+new file mode 100644
+--- /dev/null	(date 1785638947781)
++++ b/src/ChatApplication/ChatServer.java	(date 1785638947781)
+@@ -0,0 +1,51 @@
++package ChatApplication;
++
++import java.io.BufferedReader;
++import java.io.IOException;
++import java.io.InputStreamReader;
++import java.io.PrintWriter;
++import java.net.ServerSocket;
++import java.net.Socket;
++
++public class ChatServer {
++    public static void main(String[] args) throws IOException {
++        int port = 9988;
++
++        try(ServerSocket serverSocket = new ServerSocket(port)) {
++
++            System.out.println("Server is running on port " + port);
++            System.out.println("Waiting for connection...");
++
++            Socket clientSocket = serverSocket.accept();
++            System.out.println("Client connected");
++            System.out.println("---------------------------");
++
++            BufferedReader inputFromClient = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
++            PrintWriter outputToClient = new PrintWriter(clientSocket.getOutputStream(), true);
++            BufferedReader inputFromServer = new BufferedReader(new InputStreamReader(System.in));
++
++            String clientMessage, serverMessage;
++            while (true) {
++                System.out.println("Server: ");
++                serverMessage = inputFromServer.readLine();
++                outputToClient.println(serverMessage);
++
++                if(serverMessage.equals("exit")) {
++                    System.out.println("Chat ended by Server");
++                    break;
++                }
++
++                clientMessage = inputFromClient.readLine();
++                if(clientMessage == null || clientMessage.equalsIgnoreCase(("exit"))) {
++                    System.out.println("Chat ended by Client");
++                    break;
++                }
++                System.out.println("Client: " + clientMessage);
++            }
++            clientSocket.close();
++
++        } catch (IOException e) {
++            System.out.println("Error: " + e.getMessage());
++        }
++    }
++}
+Index: .idea/modules.xml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/.idea/modules.xml b/.idea/modules.xml
+new file mode 100644
+--- /dev/null	(date 1785594740093)
++++ b/.idea/modules.xml	(date 1785594740093)
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<project version="4">
++  <component name="ProjectModuleManager">
++    <modules>
++      <module fileurl="file://$PROJECT_DIR$/PDC_Assignments.iml" filepath="$PROJECT_DIR$/PDC_Assignments.iml" />
++    </modules>
++  </component>
++</project>
+\ No newline at end of file
+Index: .idea/misc.xml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/.idea/misc.xml b/.idea/misc.xml
+new file mode 100644
+--- /dev/null	(date 1785594740105)
++++ b/.idea/misc.xml	(date 1785594740105)
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<project version="4">
++  <component name="ProjectRootManager" version="2" default="true" project-jdk-name="26" project-jdk-type="JavaSDK">
++    <output url="file://$PROJECT_DIR$/out" />
++  </component>
++</project>
+\ No newline at end of file
+Index: PDC_Assignments.iml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/PDC_Assignments.iml b/PDC_Assignments.iml
+new file mode 100644
+--- /dev/null	(date 1785594740074)
++++ b/PDC_Assignments.iml	(date 1785594740074)
+@@ -0,0 +1,11 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<module type="JAVA_MODULE" version="4">
++  <component name="NewModuleRootManager" inherit-compiler-output="true">
++    <exclude-output />
++    <content url="file://$MODULE_DIR$">
++      <sourceFolder url="file://$MODULE_DIR$/src" isTestSource="false" />
++    </content>
++    <orderEntry type="inheritedJdk" />
++    <orderEntry type="sourceFolder" forTests="false" />
++  </component>
++</module>
+\ No newline at end of file
+Index: src/LoginAuthentication/AuthClient.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/src/LoginAuthentication/AuthClient.java b/src/LoginAuthentication/AuthClient.java
+new file mode 100644
+--- /dev/null	(date 1785638237996)
++++ b/src/LoginAuthentication/AuthClient.java	(date 1785638237996)
+@@ -0,0 +1,32 @@
++package LoginAuthentication;
++
++import java.io.*;
++import java.net.Socket;
++import java.util.Scanner;
++
++public class AuthClient {
++    public static void main(String[] args) throws IOException {
++        String host = "localhost";
++        int port = 9988;
++
++        try(Socket socket = new Socket(host, port)) {
++            BufferedReader inputFromServer = new BufferedReader(new InputStreamReader(socket.getInputStream()));
++            PrintWriter outputToServer = new PrintWriter(socket.getOutputStream(), true);
++            Scanner input = new Scanner(System.in);
++
++            System.out.println("Enter your username: ");
++            String username = input.nextLine();
++
++            System.out.println("Enter your password: ");
++            String password = input.nextLine();
++
++            String dataToSend = username + " " + password;
++            outputToServer.println(dataToSend);
++
++            String response = inputFromServer.readLine();
++            System.out.println("Server Response: " + response);
++        } catch (IOException e){
++            System.out.println("Error: " + e.getMessage());
++        }
++    }
++}
+Index: .idea/.gitignore
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/.idea/.gitignore b/.idea/.gitignore
+new file mode 100644
+--- /dev/null	(date 1785594741183)
++++ b/.idea/.gitignore	(date 1785594741183)
+@@ -0,0 +1,10 @@
++# Default ignored files
++/shelf/
++/workspace.xml
++# Editor-based HTTP Client requests
++/httpRequests/
++# Ignored default folder with query files
++/queries/
++# Datasource local storage ignored files
++/dataSources/
++/dataSources.local.xml
+Index: .idea/vcs.xml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/.idea/vcs.xml b/.idea/vcs.xml
+new file mode 100644
+--- /dev/null	(date 1785594740111)
++++ b/.idea/vcs.xml	(date 1785594740111)
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<project version="4">
++  <component name="VcsDirectoryMappings">
++    <mapping directory="$PROJECT_DIR$" vcs="Git" />
++  </component>
++</project>
+\ No newline at end of file
+Index: src/LoginAuthentication/AuthServer.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/src/LoginAuthentication/AuthServer.java b/src/LoginAuthentication/AuthServer.java
+new file mode 100644
+--- /dev/null	(date 1785638896826)
++++ b/src/LoginAuthentication/AuthServer.java	(date 1785638896826)
+@@ -0,0 +1,48 @@
++package LoginAuthentication;
++
++import java.io.*;
++import java.net.ServerSocket;
++import java.net.Socket;
++
++public class AuthServer {
++    public static void main(String[] args) throws IOException {
++        int port = 9988;
++        try(ServerSocket socket = new ServerSocket(port)){
++            System.out.println("Server started on port "+port);
++            System.out.println("Waiting for connection...");
++
++            while(true){
++                Socket clientSocket = socket.accept();
++                System.out.println("Client connected!");
++
++                BufferedReader inputFromClient = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
++                PrintWriter outputToClient = new PrintWriter(clientSocket.getOutputStream(), true);
++
++                String credentialsData = inputFromClient.readLine();
++
++                if(credentialsData != null){
++                    String[] splitCredentials = credentialsData.split(" ");
++                    if(splitCredentials.length == 2){
++                        String username = splitCredentials[0];
++                        String password = splitCredentials[1];
++
++                        if(username.equals("admin") && password.equals("12345")){
++                            System.out.println("Login Successful!");
++                            outputToClient.println("Login Successful!");
++                        } else {
++                            System.out.println("Invalid uername or password!");
++                            outputToClient.println("Invalid uername or password!");
++                        }
++                    } else {
++                        System.out.println("Invalid format.");
++                        outputToClient.println("Invalid format.");
++                    }
++                }
++                clientSocket.close();
++                System.out.println("Client closed!");
++            }
++        } catch (IOException e) {
++            System.out.println("Error: " + e.getMessage());
++        }
++    }
++}
